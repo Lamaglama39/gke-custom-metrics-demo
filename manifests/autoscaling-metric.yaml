@@ -1,0 +1,19 @@
+apiVersion: autoscaling.gke.io/v1beta1
+kind: AutoscalingMetric
+metadata:
+  name: queue-depth-metric
+  namespace: custom-metrics-demo
+spec:
+  metrics:
+  - pod:
+      selector:
+        matchLabels:
+          app: queue-app
+      containers:
+      - endpoint:
+          port: 8080
+          path: /metrics
+        metrics:
+        - gauge:
+            name: queue-depth
+            prometheusMetricName: app_queue_depth

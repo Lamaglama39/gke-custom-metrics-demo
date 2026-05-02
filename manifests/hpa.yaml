@@ -1,0 +1,26 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: queue-app-hpa
+  namespace: custom-metrics-demo
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: queue-app
+  minReplicas: 1
+  maxReplicas: 5
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60  # デフォルト300秒（5分）→ 検証用に短縮
+    scaleUp:
+      stabilizationWindowSeconds: 0   # デフォルト0秒（即時）
+  metrics:
+  - type: Pods
+    pods:
+      metric:
+        # Format: autoscaling.gke.io|{AutoscalingMetric name}|{gauge name}
+        name: autoscaling.gke.io|queue-depth-metric|queue-depth
+      target:
+        type: AverageValue
+        averageValue: "5"
